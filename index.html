@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELP · Argishti Mnatsakanyan — Անգլերենի Ուսուցման Հարթակ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+Armenian:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --navy:#0F1C3F;
+  --navy-light:#1A2D5A;
+  --amber:#F5A623;
+  --amber-dark:#C8941A;
+  --white:#FFFFFF;
+  --off-white:#F7F8FC;
+  --slate:#E8EDF5;
+  --text:#1A1A2E;
+  --text-muted:#6B7280;
+  --text-light:#9CA3AF;
+  --border:#E5E7EB;
+  --success:#16A34A;
+  --success-bg:#F0FDF4;
+  --error:#DC2626;
+  --error-bg:#FEF2F2;
+  --radius:10px;
+  --radius-lg:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 32px rgba(15,28,63,0.12);
+}
+
+body{font-family:'Inter',sans-serif;background:var(--off-white);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ─── LAYOUT ─── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--navy);flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .25s}
+.main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;flex:1;padding:2rem}
+.page.active{display:block}
+
+/* ─── SIDEBAR ─── */
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo-mark{width:40px;height:40px;background:var(--amber);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.logo-mark svg{display:block}
+.logo-en{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#fff;line-height:1.2}
+.logo-hy{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;font-family:'Noto Sans Armenian',sans-serif}
+
+.sidebar-user{padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--navy);flex-shrink:0}
+.user-name{font-size:13px;color:#fff;font-weight:500}
+.user-level{font-size:11px;color:rgba(255,255,255,0.45);margin-top:1px}
+
+.sidebar-nav{padding:.75rem 0;flex:1;overflow-y:auto}
+.nav-section-label{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:.75rem 1.25rem .25rem;font-family:'Noto Sans Armenian',sans-serif}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.65rem 1.25rem;font-size:13px;color:rgba(255,255,255,0.65);cursor:pointer;border-left:3px solid transparent;transition:all .15s;text-decoration:none;user-select:none}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.nav-item.active{color:#fff;border-left-color:var(--amber);background:rgba(245,166,35,0.1)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--amber);color:var(--navy);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+
+.sidebar-bottom{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,0.08)}
+.sidebar-bottom-btn{width:100%;padding:.6rem 1rem;font-size:12px;font-weight:500;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);cursor:pointer;font-family:'Inter',sans-serif;text-align:left;display:flex;align-items:center;gap:8px;transition:all .15s}
+.sidebar-bottom-btn:hover{background:rgba(255,255,255,0.08);color:#fff}
+
+/* ─── TOP BAR ─── */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:.875rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy)}
+.topbar-right{display:flex;align-items:center;gap:.75rem}
+.topbar-badge{font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;background:var(--slate);color:var(--navy)}
+.notif-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--amber);border-radius:50%;border:2px solid #fff}
+
+/* ─── CARDS ─── */
+.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.5rem;box-shadow:var(--shadow)}
+.card-sm{padding:1rem 1.25rem}
+.card-navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.card-amber{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+
+/* ─── TYPOGRAPHY ─── */
+.display{font-family:'Playfair Display',serif;font-weight:700;color:var(--navy)}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-dark)}
+.muted{color:var(--text-muted);font-size:13px}
+.hy{font-family:'Noto Sans Armenian',sans-serif}
+
+/* ─── GRID ─── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+/* ─── STAT CARD ─── */
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow)}
+.stat-num{font-size:28px;font-weight:700;color:var(--navy);line-height:1;margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--text-muted)}
+.stat-sub{font-size:10px;color:var(--text-light);margin-top:2px;font-family:'Noto Sans Armenian',sans-serif}
+.stat-accent{border-left:3px solid var(--amber)}
+
+/* ─── PROGRESS BAR ─── */
+.progress-track{background:var(--slate);border-radius:4px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:var(--amber);transition:width .6s ease}
+.progress-fill.navy{background:var(--navy)}
+.progress-fill.success{background:var(--success)}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.6rem 1.2rem;border-radius:8px;font-size:13px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-light)}
+.btn-amber{background:var(--amber);color:var(--navy)}
+.btn-amber:hover{background:var(--amber-dark)}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-outline:hover{background:var(--slate)}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--slate);color:var(--text)}
+.btn-sm{padding:.4rem .85rem;font-size:12px}
+.btn-lg{padding:.8rem 1.8rem;font-size:15px}
+
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-navy{background:var(--navy);color:#fff}
+.badge-amber{background:var(--amber);color:var(--navy)}
+.badge-success{background:#DCFCE7;color:#166534}
+.badge-slate{background:var(--slate);color:var(--navy)}
+.badge-blue{background:#DBEAFE;color:#1E40AF}
+
+/* ─── LEVEL PILL ─── */
+.level-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;border:2px solid}
+.level-a1{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.level-a2{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
+.level-b1{background:#DBEAFE;color:#1E40AF;border-color:#BFDBFE}
+.level-b2{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
+
+/* ─── SECTION HEADER ─── */
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.25rem}
+.section-header h2{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--navy)}
+
+/* ─── TABS ─── */
+.tabs{display:flex;gap:4px;background:var(--slate);border-radius:10px;padding:4px;margin-bottom:1.5rem}
+.tab{flex:1;padding:.5rem .75rem;border-radius:7px;font-size:12px;font-weight:500;color:var(--text-muted);cursor:pointer;text-align:center;transition:all .15s;border:none;background:transparent;font-family:'Inter',sans-serif}
+.tab.active{background:var(--white);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+
+/* ─── INPUT ─── */
+.input{width:100%;padding:.6rem .875rem;border-radius:8px;border:1.5px solid var(--border);font-size:13px;font-family:'Inter',sans-serif;color:var(--text);background:var(--white);outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--navy)}
+.input-group{margin-bottom:1rem}
+.input-group label{display:block;font-size:12px;font-weight:500;color:var(--text);margin-bottom:.375rem}
+
+/* ─── LESSON CARD ─── */
+.lesson-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;cursor:pointer;transition:all .2s;box-shadow:var(--shadow)}
+.lesson-card:hover{border-color:var(--navy);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.lesson-card.locked{opacity:.5;cursor:not-allowed}
+.lesson-card.completed{border-left:4px solid var(--success)}
+.lesson-card.current{border-left:4px solid var(--amber)}
+.lesson-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:.875rem}
+.lesson-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.lesson-meta{font-size:11px;color:var(--text-muted);display:flex;gap:.75rem}
+
+/* ─── QUIZ/HW ─── */
+.hw-option{width:100%;text-align:left;padding:.75rem 1rem;border-radius:8px;border:1.5px solid var(--border);font-size:13px;font-family:'Inter',sans-serif;background:var(--white);color:var(--text);cursor:pointer;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem;transition:all .15s}
+.hw-option:hover{border-color:var(--navy);background:var(--slate)}
+.hw-option.correct{border-color:var(--success);background:var(--success-bg);color:#166534}
+.hw-option.wrong{border-color:var(--error);background:var(--error-bg);color:#991B1B}
+.hw-option .opt-key{width:24px;height:24px;border-radius:6px;background:var(--slate);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0}
+.feedback-box{border-radius:10px;padding:1rem;font-size:13px;line-height:1.7;display:none}
+.feedback-box.visible{display:block}
+.feedback-success{background:var(--success-bg);border:1px solid #BBF7D0;color:#166534}
+.feedback-error{background:var(--error-bg);border:1px solid #FECACA;color:#991B1B}
+.feedback-info{background:var(--slate);border:1px solid var(--border);color:var(--text)}
+
+/* ─── DICTIONARY ─── */
+.dict-result{border-radius:var(--radius-lg);border:1px solid var(--border);overflow:hidden}
+.dict-header{background:var(--navy);padding:1.25rem 1.5rem;color:#fff}
+.dict-word{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.dict-pron{font-size:13px;color:rgba(255,255,255,0.5);margin-top:2px}
+.dict-pos{font-size:11px;background:var(--amber);color:var(--navy);padding:2px 8px;border-radius:10px;font-weight:700;display:inline-block;margin-top:8px}
+.dict-body{padding:1.25rem 1.5rem}
+.dict-translation{font-size:20px;font-weight:600;color:var(--navy);margin-bottom:.75rem;font-family:'Noto Sans Armenian',sans-serif}
+.dict-example{font-size:13px;color:var(--text-muted);line-height:1.7;border-left:3px solid var(--amber);padding-left:.875rem;margin-bottom:.75rem;font-style:italic}
+
+/* ─── SCHEDULE ─── */
+.schedule-day{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;margin-bottom:.625rem}
+.schedule-day.today{border-left:4px solid var(--amber)}
+.schedule-day.lesson-day{border-left:4px solid var(--navy)}
+.sched-date{text-align:center;min-width:42px}
+.sched-day-name{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--text-muted);letter-spacing:.08em}
+.sched-day-num{font-size:22px;font-weight:700;color:var(--navy);line-height:1}
+.sched-info{flex:1}
+.sched-title{font-size:13px;font-weight:600;color:var(--navy)}
+.sched-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.sched-time{font-size:12px;font-weight:500;color:var(--text-muted);text-align:right}
+
+/* ─── GAME ─── */
+.game-card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.625rem}
+.game-card{aspect-ratio:1;border-radius:10px;border:2px solid var(--border);background:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all .2s;position:relative;overflow:hidden}
+.game-card.flipped{background:var(--white);border-color:var(--amber)}
+.game-card.matched{background:var(--success-bg);border-color:var(--success)}
+.game-card.flipped .card-back,.game-card.matched .card-back{display:flex}
+.card-back{display:none;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--navy);text-align:center;padding:4px;line-height:1.2}
+
+/* ─── VIDEOS ─── */
+.video-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:all .2s}
+.video-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.video-thumb{height:120px;background:var(--navy);display:flex;align-items:center;justify-content:center;position:relative}
+.video-thumb-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play-btn{width:44px;height:44px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center}
+.play-btn svg{margin-left:3px}
+.video-info{padding:.875rem 1rem}
+.video-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.video-meta{font-size:11px;color:var(--text-muted);display:flex;gap:.5rem}
+
+/* ─── LOGIN ─── */
+#page-login{background:var(--navy);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+.login-box{background:var(--white);border-radius:20px;padding:2.5rem;width:100%;max-width:400px;box-shadow:var(--shadow-lg)}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo-mark{width:56px;height:56px;background:var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--navy)}
+.login-sub{font-size:13px;color:var(--text-muted);margin-top:4px;font-family:'Noto Sans Armenian',sans-serif}
+
+/* ─── JOURNEY ARC ─── */
+.journey-container{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+.journey-levels{display:flex;align-items:center}
+.j-level{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.j-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:transform .2s;z-index:1;position:relative}
+.j-dot:hover{transform:scale(1.1)}
+.j-dot.done{background:var(--navy);color:#fff}
+.j-dot.active{background:var(--amber);color:var(--navy);box-shadow:0 0 0 4px rgba(245,166,35,.25)}
+.j-dot.future{background:var(--slate);color:var(--text-muted);border:2px solid var(--border)}
+.j-name{font-size:11px;color:var(--text-muted);margin-top:5px;font-weight:500}
+.j-line{flex:1;height:2px;margin-top:-18px;z-index:0}
+.j-line.done{background:var(--navy)}
+.j-line.future{background:var(--border)}
+
+/* ─── NOTIFICATION ─── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--navy);color:#fff;padding:.875rem 1.25rem;border-radius:12px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);transform:translateY(100px);opacity:0;transition:all .3s;z-index:999;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-amber{background:var(--amber);color:var(--navy)}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,28,63,0.5);z-index:200;display:none;align-items:center;justify-content:center;padding:2rem}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);padding:2rem;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy)}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text-muted)}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active{animation:fadeIn .2s ease}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .game-card-grid{grid-template-columns:repeat(4,1fr)}
+  .topbar{padding:.875rem 1rem}
+  .page{padding:1.25rem}
+}
+
+/* ─── LOGIN PAGE SPECIAL ─── */
+#page-login.active{display:flex!important;background:var(--navy);margin-left:0!important;padding:2rem}
+body.logged-in #page-login{display:none!important}
+
+/* ─── PROFILE ─── */
+.profile-header{background:var(--navy);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;color:#fff;display:flex;align-items:center;gap:1.5rem}
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--navy)}
+.profile-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+.profile-meta{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+
+/* ─── HOMEWORK PAGE ─── */
+.hw-header-strip{background:var(--navy);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;color:#fff}
+.hw-progress-bar{background:rgba(255,255,255,.15);border-radius:4px;height:6px;margin-top:.5rem;overflow:hidden}
+.hw-progress-fill{height:100%;border-radius:4px;background:var(--amber);transition:width .5s ease}
+
+/* miscellaneous */
+.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:.5rem}.gap-2{gap:.75rem}.gap-3{gap:1rem}.mt-1{margin-top:.5rem}.mt-2{margin-top:.75rem}.mt-3{margin-top:1rem}.mb-1{margin-bottom:.5rem}.mb-2{margin-bottom:.75rem}.mb-3{margin-bottom:1rem}.w-full{width:100%}.text-sm{font-size:13px}.text-xs{font-size:11px}.font-600{font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN PAGE ═══════════ -->
+<div id="page-login" class="page active" style="margin-left:0;background:var(--navy);display:flex;align-items:center;justify-content:center">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-mark">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 20L11 8L17 15L21 11L25 20" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="login-title">ELP · Argishti</div>
+      <div class="login-sub hy">Անգլերենի Ուսուցման Հարթակ</div>
+    </div>
+    <div class="input-group">
+      <label>Username · Օգտատիրոջ անուն</label>
+      <input class="input" id="login-user" type="text" placeholder="anna.grigoryan" value="anna.grigoryan">
+    </div>
+    <div class="input-group">
+      <label>Password · Գաղտնաբառ</label>
+      <input class="input" id="login-pass" type="password" placeholder="••••••••" value="12345">
+    </div>
+    <button class="btn btn-primary w-full btn-lg" style="justify-content:center;margin-top:.5rem" onclick="doLogin()">Sign in · Մուտք գործել</button>
+    <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:1rem">Demo: username <strong>anna.grigoryan</strong> / any password</p>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div class="app" id="app-shell" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 17L8 6L13 12L17 8L21 17" stroke="#0F1C3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="logo-en">ELP · Argishti Mnatsakanyan</div>
+      <div class="logo-hy">Անգլերենի Ուսուցման Հարթակ</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">AG</div>
+      <div>
+        <div class="user-name">Anna Grigoryan</div>
+        <div class="user-level">B1 · Group A · Intermediate</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label hy">Ուսուցում · Learning</div>
+      <a class="nav-item active" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" onclick="navigate('lessons')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        Lessons · Դասեր
+        <span class="nav-badge">3 New</span>
+      </a>
+      <a class="nav-item" onclick="navigate('homework')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Homework · Տ/Ա
+        <span class="nav-badge">2</span>
+      </a>
+      <a class="nav-item" onclick="navigate('progress')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+        Progress · Ռ
+      </a>
+      <a class="nav-item" onclick="navigate('games')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4m-2-2v4M15 12h2M18 12h.01"/></svg>
+        Games · Խաղեր
+      </a>
+      <div class="nav-section-label hy" style="margin-top:.5rem">Գործիքներ · Tools</div>
+      <a class="nav-item" onclick="navigate('videos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        Videos · Վիդեո
+      </a>
+      <a class="nav-item" onclick="navigate('dictionary')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><line x1="12" y1="6" x2="12" y2="10"/><line x1="10" y1="8" x2="14" y2="8"/></svg>
+        Dictionary · Բառարան
+      </a>
+      <a class="nav-item" onclick="navigate('schedule')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Schedule · Ժ/Ց
+      </a>
+      <a class="nav-item" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile · Պրոֆիլ
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="sidebar-bottom-btn" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign out · Ելք
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="flex items-center gap-2">
+        <button id="menu-btn" style="display:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0" onclick="toggleSidebar()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge level-b1">B1 · Intermediate</span>
+        <button class="notif-btn" onclick="showToast('Ձեր B1 Unit 5 հ/աշ. ստուգվել է ✓','amber')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="p-dashboard">
+      <div class="eyebrow mb-2">Բարի գալուստ, Anna · Welcome back</div>
+      <h1 class="display" style="font-size:24px;margin-bottom:1.5rem">Good morning, Anna! 🌤</h1>
+
+      <!-- Journey -->
+      <div class="journey-container">
+        <div class="flex items-center justify-between mb-3">
+          <span class="eyebrow">Ձեր ճամփան · Your journey</span>
+          <span class="badge badge-blue">Week 16 of 32</span>
+        </div>
+        <div class="journey-levels">
+          <div class="j-level">
+            <div class="j-dot done">A1</div>
+            <div class="j-name">Beginner</div>
+          </div>
+          <div class="j-line done"></div>
+          <div class="j-level">
+            <div class="j-dot done">A2</div>
+            <div class="j-name">Elementary</div>
+          </div>
+          <div class="j-line done"></div>
+          <div class="j-level">
+            <div class="j-dot active">B1</div>
+            <div class="j-name">Intermediate</div>
+          </div>
+          <div class="j-line future"></div>
+          <div class="j-level">
+            <div class="j-dot future">B2</div>
+            <div class="j-name">Upper-Int.</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <div class="flex justify-between text-xs mb-1"><span class="muted">Overall progress</span><span class="font-600">50%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid-4 mb-3">
+        <div class="stat-card stat-accent">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Lessons done</div>
+          <div class="stat-sub">Ավարտված դասեր</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">87%</div>
+          <div class="stat-label">Homework avg.</div>
+          <div class="stat-sub">Տ/աշ. միջին</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">94%</div>
+          <div class="stat-label">Attendance</div>
+          <div class="stat-sub">Հաճախելիություն</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">340</div>
+          <div class="stat-label">Words learned</div>
+          <div class="stat-sub">Բառ սովորած</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Upcoming -->
+        <div class="card">
+          <div class="section-header">
+            <h2>Next lesson · Հաջորդ դաս</h2>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('schedule')">View all</button>
+          </div>
+          <div style="background:var(--navy);border-radius:var(--radius);padding:1rem;color:#fff">
+            <div class="eyebrow" style="color:var(--amber);margin-bottom:.5rem">Tuesday, Jul 1 · 17:00</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">B1 Unit 5 — Past Tenses</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.55)">Group A · 80 min · Zoom</div>
+            <div class="flex gap-1 mt-2">
+              <span class="badge badge-amber">Grammar</span>
+              <span class="badge" style="background:rgba(255,255,255,.15);color:#fff">Speaking</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending HW -->
+        <div class="card">
+          <div class="section-header">
+            <h2>Pending homework</h2>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('homework')">Do now</button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius);padding:.875rem;margin-bottom:.625rem;border-left:4px solid var(--amber)">
+            <div class="font-600 text-sm">Unit 5 — Grammar Exercise</div>
+            <div class="text-xs muted mt-1">Due: June 26 · 10 questions</div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius);padding:.875rem;border-left:4px solid var(--navy)">
+            <div class="font-600 text-sm">Unit 4 — Reading Comprehension</div>
+            <div class="text-xs muted mt-1">Due: June 28 · 5 questions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card mt-3">
+        <div class="section-header">
+          <h2>Recent activity · Վերջին գործողություններ</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.625rem">
+          <div class="flex items-center gap-2" style="padding:.625rem;background:var(--success-bg);border-radius:8px;border:1px solid #BBF7D0">
+            <div style="width:32px;height:32px;background:#DCFCE7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="text-sm font-600">Completed Unit 4 — Vocabulary Quiz</div>
+              <div class="text-xs muted">Score: 92% · June 22</div>
+            </div>
+            <span class="badge badge-success">92%</span>
+          </div>
+          <div class="flex items-center gap-2" style="padding:.625rem;background:var(--slate);border-radius:8px">
+            <div style="width:32px;height:32px;background:var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="text-sm font-600">Watched: "Past Simple vs Continuous"</div>
+              <div class="text-xs muted">Video · 14 min · June 21</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2" style="padding:.625rem;background:var(--slate);border-radius:8px">
+            <div style="width:32px;height:32px;background:var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="text-sm font-600">Completed Lesson: Unit 4</div>
+              <div class="text-xs muted">80 min · June 20</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LESSONS ═══ -->
+    <div class="page" id="p-lessons">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <div class="eyebrow mb-1">B1 — Intermediate</div>
+          <h1 class="display" style="font-size:22px">Your Lessons · Ձեր Դասերը</h1>
+        </div>
+        <div class="flex gap-1">
+          <span class="badge badge-success">12 done</span>
+          <span class="badge badge-slate">8 remaining</span>
+        </div>
+      </div>
+
+      <div class="progress-track mb-3" style="height:8px"><div class="progress-fill" style="width:60%"></div></div>
+
+      <div class="tabs" id="lesson-tabs">
+        <button class="tab active" onclick="filterLessons(this,'all')">All</button>
+        <button class="tab" onclick="filterLessons(this,'active')">In Progress</button>
+        <button class="tab" onclick="filterLessons(this,'done')">Completed</button>
+        <button class="tab" onclick="filterLessons(this,'locked')">Locked</button>
+      </div>
+
+      <div class="grid-2" id="lessons-grid">
+        <!-- Lesson cards inserted by JS -->
+      </div>
+    </div>
+
+    <!-- ═══ LESSON DETAIL MODAL ═══ -->
+    <div class="modal-overlay" id="lesson-modal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title" id="modal-lesson-title">Unit 5 — Past Tenses</div>
+          <button class="modal-close" onclick="closeModal('lesson-modal')">✕</button>
+        </div>
+        <div id="modal-lesson-content"></div>
+      </div>
+    </div>
+
+    <!-- ═══ HOMEWORK ═══ -->
+    <div class="page" id="p-homework">
+      <div class="eyebrow mb-2">Exercises · Վարժություններ</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:1.5rem">Homework · Տնային Աշխատանք</h1>
+
+      <div class="grid-2 mb-3">
+        <div class="hw-header-strip">
+          <div>
+            <div style="font-size:13px;opacity:.7;margin-bottom:4px;font-family:'Noto Sans Armenian',sans-serif">Ընթացիկ հ/աշ.</div>
+            <div style="font-size:15px;font-weight:600">Unit 5 · Grammar</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:22px;font-weight:700" id="hw-score-display">0/10</div>
+            <div style="font-size:11px;opacity:.6">Score</div>
+          </div>
+        </div>
+        <div style="background:var(--slate);border-radius:var(--radius-lg);padding:1.25rem">
+          <div class="eyebrow mb-2">Completed assignments</div>
+          <div class="flex justify-between text-sm mb-2"><span>Unit 4 — Vocabulary</span><span class="badge badge-success">92%</span></div>
+          <div class="flex justify-between text-sm mb-2"><span>Unit 3 — Reading</span><span class="badge badge-success">88%</span></div>
+          <div class="flex justify-between text-sm"><span>Unit 2 — Grammar</span><span class="badge badge-success">95%</span></div>
+        </div>
+      </div>
+
+      <!-- Quiz -->
+      <div class="card" id="hw-quiz-container">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <div>
+            <div class="eyebrow mb-1">Question <span id="hw-q-num">1</span> of 5</div>
+            <div class="progress-track" style="width:200px;height:4px"><div class="progress-fill" id="hw-q-bar" style="width:20%"></div></div>
+          </div>
+          <span class="badge badge-b1 level-b1">B1</span>
+        </div>
+        <div class="font-600" style="font-size:15px;margin-bottom:.375rem" id="hw-question-text">Choose the correct verb form:</div>
+        <div class="muted mb-3 hy" id="hw-question-hy">Ընտրեք ճիշտ բայաձևը</div>
+        <div id="hw-options-container"></div>
+        <div class="feedback-box" id="hw-feedback"></div>
+        <div style="margin-top:1rem;display:flex;gap:.625rem">
+          <button class="btn btn-primary" id="hw-check-btn" onclick="checkHwAnswer()">Check · Ստուգել</button>
+          <button class="btn btn-ghost" id="hw-next-btn" onclick="nextHwQ()" style="display:none">Next · Հաջորդ →</button>
+        </div>
+      </div>
+
+      <div class="card" id="hw-complete-card" style="display:none;text-align:center;padding:2.5rem">
+        <div style="font-size:48px;margin-bottom:1rem">🎉</div>
+        <div class="display" style="font-size:22px;margin-bottom:.5rem">Homework Complete!</div>
+        <div class="muted hy mb-3">Տնային աշխատանքն ավարտված է</div>
+        <div style="font-size:36px;font-weight:700;color:var(--navy)" id="hw-final-score">0/5</div>
+        <div class="muted text-sm mt-1">Score · Արդյունք</div>
+        <button class="btn btn-primary btn-lg mt-3" onclick="resetHw()">Try again · Կրկնել</button>
+      </div>
+    </div>
+
+    <!-- ═══ PROGRESS ═══ -->
+    <div class="page" id="p-progress">
+      <div class="eyebrow mb-2">Analytics · Վերլուծություն</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:1.5rem">Progress · Իմ Ռ</h1>
+
+      <div class="grid-4 mb-3">
+        <div class="stat-card stat-accent">
+          <div class="stat-num">87%</div>
+          <div class="stat-label">Avg. homework</div>
+          <div class="stat-sub hy">Տ/աշ. միջին</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">94%</div>
+          <div class="stat-label">Attendance</div>
+          <div class="stat-sub hy">Հաճախելիություն</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">91%</div>
+          <div class="stat-label">Test average</div>
+          <div class="stat-sub hy">Թեստ. միջին</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">340</div>
+          <div class="stat-label">Words learned</div>
+          <div class="stat-sub hy">Սովորած բառ</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1.25rem">Skills breakdown</h2>
+          <div style="display:flex;flex-direction:column;gap:.875rem">
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Grammar</span><span class="font-600">91%</span></div>
+              <div class="progress-track"><div class="progress-fill navy" style="width:91%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Vocabulary</span><span class="font-600">85%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:85%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Reading</span><span class="font-600">88%</span></div>
+              <div class="progress-track"><div class="progress-fill navy" style="width:88%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Listening</span><span class="font-600">79%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:79%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Writing</span><span class="font-600">83%</span></div>
+              <div class="progress-track"><div class="progress-fill navy" style="width:83%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="muted">Speaking</span><span class="font-600">76%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:76%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1.25rem">Homework history</h2>
+          <div style="display:flex;flex-direction:column;gap:.625rem">
+            <div class="flex justify-between items-center" style="padding:.625rem;background:var(--success-bg);border-radius:8px">
+              <div><div class="text-sm font-600">Unit 4 — Vocabulary</div><div class="text-xs muted">June 22</div></div>
+              <span class="badge badge-success">92%</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.625rem;background:var(--success-bg);border-radius:8px">
+              <div><div class="text-sm font-600">Unit 3 — Reading</div><div class="text-xs muted">June 15</div></div>
+              <span class="badge badge-success">88%</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.625rem;background:var(--success-bg);border-radius:8px">
+              <div><div class="text-sm font-600">Unit 3 — Grammar</div><div class="text-xs muted">June 12</div></div>
+              <span class="badge badge-success">95%</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.625rem;background:var(--success-bg);border-radius:8px">
+              <div><div class="text-sm font-600">Unit 2 — Vocabulary</div><div class="text-xs muted">June 8</div></div>
+              <span class="badge badge-success">80%</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.625rem;background:var(--error-bg);border-radius:8px">
+              <div><div class="text-sm font-600">Unit 2 — Grammar</div><div class="text-xs muted">June 5</div></div>
+              <span class="badge" style="background:#FECACA;color:#991B1B">68%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1.25rem">Attendance · Հաճախելիություն</h2>
+        <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px">
+          <!-- attendance dots -->
+        </div>
+        <div id="attendance-dots" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <div class="flex gap-2 mt-2">
+          <div class="flex items-center gap-1"><div style="width:12px;height:12px;border-radius:3px;background:var(--navy)"></div><span class="text-xs muted">Present</span></div>
+          <div class="flex items-center gap-1"><div style="width:12px;height:12px;border-radius:3px;background:#FECACA"></div><span class="text-xs muted">Absent</span></div>
+          <div class="flex items-center gap-1"><div style="width:12px;height:12px;border-radius:3px;background:var(--border)"></div><span class="text-xs muted">Upcoming</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ GAMES ═══ -->
+    <div class="page" id="p-games">
+      <div class="eyebrow mb-2">Խաղեր · Educational Games</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:1.5rem">Games & Practice · Խաղեր</h1>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchGame(this,'match')">Word Match</button>
+        <button class="tab" onclick="switchGame(this,'fill')">Fill in the Gap</button>
+        <button class="tab" onclick="switchGame(this,'translate')">Translate</button>
+      </div>
+
+      <!-- MATCH GAME -->
+      <div id="game-match">
+        <div class="card mb-2">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <div class="eyebrow mb-1">Memory Match · Հիշողության խաղ</div>
+              <div class="text-sm muted">Match English words with Armenian translations</div>
+            </div>
+            <div class="flex gap-1 items-center">
+              <span class="badge badge-amber" id="match-moves">Moves: 0</span>
+              <button class="btn btn-ghost btn-sm" onclick="initMatchGame()">Restart</button>
+            </div>
+          </div>
+          <div class="game-card-grid" id="match-grid"></div>
+          <div id="match-result" style="display:none;text-align:center;padding:1.5rem">
+            <div style="font-size:32px;margin-bottom:.5rem">🏆</div>
+            <div class="display" style="font-size:18px">Well done!</div>
+            <div class="muted hy text-sm">Շատ լավ արեցիր!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILL GAME -->
+      <div id="game-fill" style="display:none">
+        <div class="card">
+          <div class="eyebrow mb-2">Fill in the Gap · Լրացրու բաց թողածը</div>
+          <div id="fill-questions"></div>
+        </div>
+      </div>
+
+      <!-- TRANSLATE GAME -->
+      <div id="game-translate" style="display:none">
+        <div class="card">
+          <div class="eyebrow mb-2">Translation Practice · Թարգմանության վարժ.</div>
+          <div id="translate-q"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VIDEOS ═══ -->
+    <div class="page" id="p-videos">
+      <div class="eyebrow mb-2">Video Center · Վիդեո կենտրոն</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:.5rem">Video Lessons</h1>
+      <p class="muted mb-3">Ձայնային բացատրություններ, ամփոփ դասեր, լրացուցիչ պրակտիկա</p>
+      <div class="tabs">
+        <button class="tab active">All</button>
+        <button class="tab">Grammar</button>
+        <button class="tab">Vocabulary</button>
+        <button class="tab">Pronunciation</button>
+      </div>
+      <div class="grid-3" id="video-grid"></div>
+      <div class="modal-overlay" id="video-modal">
+        <div class="modal-box" style="max-width:600px">
+          <div class="modal-header">
+            <div class="modal-title" id="video-modal-title">Video</div>
+            <button class="modal-close" onclick="closeModal('video-modal')">✕</button>
+          </div>
+          <div style="background:var(--navy);border-radius:var(--radius);height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+            <div style="text-align:center;color:rgba(255,255,255,.6)">
+              <div style="font-size:48px;margin-bottom:.5rem">▶</div>
+              <div style="font-size:13px">Video player simulation</div>
+            </div>
+          </div>
+          <div id="video-modal-desc" style="font-size:13px;color:var(--text-muted);line-height:1.7"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DICTIONARY ═══ -->
+    <div class="page" id="p-dictionary">
+      <div class="eyebrow mb-2">English–Armenian</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:.5rem">Dictionary · Բառարան</h1>
+      <p class="muted mb-3">Անգլերեն-Հայերեն բառարան · Quickly look up any word while studying</p>
+
+      <div class="flex gap-2 mb-3">
+        <input class="input" id="dict-input" placeholder="Type a word... e.g. 'beautiful'" style="flex:1" oninput="handleDictInput(this.value)" onkeydown="if(event.key==='Enter')searchDict()">
+        <button class="btn btn-primary" onclick="searchDict()">Search</button>
+      </div>
+
+      <!-- Suggestions -->
+      <div id="dict-suggestions" class="mb-2" style="display:flex;flex-wrap:wrap;gap:.5rem">
+        <span class="eyebrow" style="width:100%;margin-bottom:.25rem">Quick search · Արագ որոնում</span>
+      </div>
+
+      <div id="dict-result" style="display:none">
+        <div class="dict-result">
+          <div class="dict-header">
+            <div class="dict-word" id="dr-word">—</div>
+            <div class="dict-pron" id="dr-pron">—</div>
+            <span class="dict-pos" id="dr-pos">noun</span>
+          </div>
+          <div class="dict-body">
+            <div class="dict-translation hy" id="dr-translation">—</div>
+            <div class="dict-example" id="dr-example">—</div>
+            <div class="dict-example" id="dr-example2" style="display:none">—</div>
+            <hr class="divider">
+            <div class="eyebrow mb-2">Synonyms · Հոմանիշներ</div>
+            <div id="dr-synonyms" style="display:flex;flex-wrap:wrap;gap:.5rem"></div>
+          </div>
+        </div>
+      </div>
+      <div id="dict-not-found" style="display:none;text-align:center;padding:2.5rem;color:var(--text-muted)">
+        <div style="font-size:36px;margin-bottom:.75rem">🔍</div>
+        <div class="font-600">Word not found</div>
+        <div class="text-xs mt-1 hy">Բառը չի գտնվել</div>
+      </div>
+    </div>
+
+    <!-- ═══ SCHEDULE ═══ -->
+    <div class="page" id="p-schedule">
+      <div class="eyebrow mb-2">Ժամանակացույց</div>
+      <h1 class="display" style="font-size:22px;margin-bottom:.5rem">Schedule · Ժամ/Ց</h1>
+      <p class="muted mb-3">Group A · Two lessons per week · 80 min each</p>
+
+      <div class="card mb-3" style="border-left:4px solid var(--amber)">
+        <div class="flex gap-2 items-center">
+          <div style="width:44px;height:44px;background:var(--amber);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0">TODAY</div>
+          <div>
+            <div class="font-600">Wednesday, June 25 — No class today</div>
+            <div class="text-xs muted hy">Այսօր դաս չկա · Next lesson: Tuesday, July 1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>July 2025 · Հուլիս 2025</h2>
+        </div>
+        <div id="schedule-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFILE ═══ -->
+    <div class="page" id="p-profile">
+      <div class="profile-header">
+        <div class="profile-avatar-lg">AG</div>
+        <div>
+          <div class="profile-name">Anna Grigoryan</div>
+          <div class="profile-meta">anna.grigoryan · Group A · B1 Intermediate</div>
+          <div class="flex gap-1 mt-2">
+            <span class="badge badge-amber">B1 Level</span>
+            <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">Week 16</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1rem">Personal info</h2>
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <div class="input-group" style="margin:0">
+              <label>Full name · Անուն Ազգանուն</label>
+              <input class="input" value="Anna Grigoryan" readonly>
+            </div>
+            <div class="input-group" style="margin:0">
+              <label>Email</label>
+              <input class="input" value="anna.g@example.com" readonly>
+            </div>
+            <div class="input-group" style="margin:0">
+              <label>Age · Տարիք</label>
+              <input class="input" value="16" readonly>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1rem">Group info · Խմբի տեղ.</h2>
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <div class="flex justify-between items-center" style="padding:.75rem;background:var(--slate);border-radius:8px">
+              <span class="text-sm muted">Group</span><span class="font-600 text-sm">Group A</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.75rem;background:var(--slate);border-radius:8px">
+              <span class="text-sm muted">Level</span><span class="level-pill level-b1">B1 Intermediate</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.75rem;background:var(--slate);border-radius:8px">
+              <span class="text-sm muted">Students</span><span class="font-600 text-sm">5 / 6</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.75rem;background:var(--slate);border-radius:8px">
+              <span class="text-sm muted">Schedule</span><span class="font-600 text-sm">Tue & Thu 17:00</span>
+            </div>
+            <div class="flex justify-between items-center" style="padding:.75rem;background:var(--slate);border-radius:8px">
+              <span class="text-sm muted">Teacher</span><span class="font-600 text-sm">Argishti M.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:1rem">Achievements · Ձեռքբերումներ</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+          <div style="text-align:center;padding:.875rem 1.25rem;background:var(--slate);border-radius:var(--radius);min-width:90px">
+            <div style="font-size:28px;margin-bottom:.25rem">🌟</div>
+            <div class="text-xs font-600">First 100%</div>
+            <div class="text-xs muted hy">Առաջին 100%</div>
+          </div>
+          <div style="text-align:center;padding:.875rem 1.25rem;background:var(--slate);border-radius:var(--radius);min-width:90px">
+            <div style="font-size:28px;margin-bottom:.25rem">📚</div>
+            <div class="text-xs font-600">10 Lessons</div>
+            <div class="text-xs muted hy">10 Դաս</div>
+          </div>
+          <div style="text-align:center;padding:.875rem 1.25rem;background:var(--slate);border-radius:var(--radius);min-width:90px">
+            <div style="font-size:28px;margin-bottom:.25rem">🔥</div>
+            <div class="text-xs font-600">5-week streak</div>
+            <div class="text-xs muted hy">5 Շաբ. շարք</div>
+          </div>
+          <div style="text-align:center;padding:.875rem 1.25rem;background:var(--slate);border-radius:var(--radius);min-width:90px">
+            <div style="font-size:28px;margin-bottom:.25rem">🏅</div>
+            <div class="text-xs font-600">A2 Complete</div>
+            <div class="text-xs muted hy">A2 Ավարտ</div>
+          </div>
+          <div style="text-align:center;padding:.875rem 1.25rem;background:var(--slate);border-radius:var(--radius);min-width:90px;opacity:.4">
+            <div style="font-size:28px;margin-bottom:.25rem">🏆</div>
+            <div class="text-xs font-600">B1 Master</div>
+            <div class="text-xs muted hy">Կողպված</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────
+
+const LESSONS = [
+  {id:1,unit:'Unit 1',title:'Present Simple & Daily Routines',titleHy:'Ներկա Պարզ ժամ. & Առօրյա',type:'Grammar',icon:'📖',duration:'80 min',status:'done',score:95},
+  {id:2,unit:'Unit 2',title:'Present Continuous & Activities',titleHy:'Ներկա Շ. ժամ. & Գործողություններ',type:'Grammar',icon:'✏️',duration:'80 min',status:'done',score:88},
+  {id:3,unit:'Unit 3',title:'Vocabulary: People & Personality',titleHy:'Բառապաշար: Մարդիկ & Անհ.',type:'Vocabulary',icon:'📝',duration:'80 min',status:'done',score:92},
+  {id:4,unit:'Unit 4',title:'Reading: A Day in London',titleHy:'Ընթ.: Մի Օր Լոնդոնում',type:'Reading',icon:'📚',duration:'80 min',status:'done',score:89},
+  {id:5,unit:'Unit 5',title:'Past Simple — Regular Verbs',titleHy:'Անց. Պ. — Կանոնավոր բ.',type:'Grammar',icon:'🎯',duration:'80 min',status:'current',score:null},
+  {id:6,unit:'Unit 6',title:'Past Simple — Irregular Verbs',titleHy:'Անց. Պ. — Ոչ Կ. բ.',type:'Grammar',icon:'⚡',duration:'80 min',status:'active',score:null},
+  {id:7,unit:'Unit 7',title:'Past Continuous',titleHy:'Անց. Շ. ժամ.',type:'Grammar',icon:'🔄',duration:'80 min',status:'locked',score:null},
+  {id:8,unit:'Unit 8',title:'Listening: News Podcast',titleHy:'Լսողություն: Նորութ. Podcast',type:'Listening',icon:'🎧',duration:'80 min',status:'locked',score:null},
+  {id:9,unit:'Unit 9',title:'Writing: Formal Emails',titleHy:'Գրություն: Ֆ. Բ/Փ',type:'Writing',icon:'✉️',duration:'80 min',status:'locked',score:null},
+  {id:10,unit:'Unit 10',title:'Mid-term Test B1',titleHy:'Կիսամյ. Թ. B1',type:'Test',icon:'📋',duration:'80 min',status:'locked',score:null},
+];
+
+const LESSON_DETAIL = {
+  5:{
+    topics:['Past Simple — regular & irregular verbs','Time expressions: yesterday, last week, ago','Negative & question forms','Pronunciation: -ed endings'],
+    topicsHy:['Անց. Պ. — կ. & ոչ կ. բայեր','Ժ. արտահայտ.: yesterday, last week, ago','Ժխ. & հարց. ձևեր','Արտաս.: -ed ավարտ.'],
+    objectives:'By the end of this lesson you will be able to talk about past events using Past Simple, form negatives and questions, and use time expressions correctly.',
+    objectivesHy:'Դասի վերջում կարողանաք խոսել անցյալ դեպքերի մասին, ձևավ. ժխ. & հարց. ձևեր:'
+  }
+};
+
+const HW_QUESTIONS = [
+  {q:'Choose the correct form:  "She ___ to school yesterday."',qHy:'Ընտրեք ճ. ձևը',opts:['goed','went','go','gone'],correct:1,exp:'We use the irregular past form "went" (not "goed") for the verb "go" in Past Simple. Learning irregular verbs by heart is essential at B1 level.',expHy:'Անկ. բային "go"-ի Անց. Պ. ձևը "went" է (ոչ "goed"):'},
+  {q:'Which sentence is correct?',qHy:'Ո՞ր նախ-ն է ճ.',opts:['Did she went?','Did she go?','Does she went?','She did go?'],correct:1,exp:'"Did" is the auxiliary for Past Simple questions. After "did", the main verb returns to its base form — so "go", not "went".',expHy:'"Did"-ը Անց. Պ. հ. բ. է: Հ. բ.ից հետո հ. բայը վերադ. հ. ձևի:'},
+  {q:'Fill the gap: "They ___ TV when I called."',qHy:'Լրացրու: «Ես զանգահ., երբ նրանք ___»',opts:['watched','were watching','watch','are watching'],correct:1,exp:'When one action interrupts another in the past, we use Past Continuous for the background action. "Were watching" (Past Continuous) was happening when "called" (Past Simple) interrupted.',expHy:'Ֆոն. գ.ի համ. Անց. Շ. ժ. ենք: "Were watching" — ֆոն. գ.:'},
+  {q:'"I ___ the book last night."',qHy:'«Ես ___ գ.ն երեկ երեկ.»',opts:["didn't finished","didn't finish","don't finish","not finished"],correct:1,exp:'Past Simple negative = did + not + base form. Never add -ed after "did not" — that is a very common mistake.',expHy:'Անց. Պ. ժխ. = did + not + հ. ձ.: Երբեք -ed "did not"-ից հետո:'},
+  {q:'Which is a Past Simple time expression?',qHy:'Ո՞ր ժ. արտ.ն է Անց. Պ.ի',opts:['right now','since 2010','three days ago','for a week'],correct:2,exp:'"Ago" signals a completed action at a specific time in the past → Past Simple. "Since" and "for" are used with Perfect tenses.',expHy:'"Ago"-ն ավ. գ. ն. Անց. Պ.-ով: "Since/for" → Perfect ժ.:'},
+];
+
+const DICT_DATA = {
+  beautiful:{word:'beautiful',pron:'/ˈbjuːtɪfʊl/',pos:'adjective',translation:'գեղեցիկ',example:'She has a beautiful voice that everyone admires.',example2:'What a beautiful sunset over the mountains!',synonyms:['lovely','gorgeous','pretty','attractive','stunning']},
+  important:{word:'important',pron:'/ɪmˈpɔːtənt/',pos:'adjective',translation:'կարեւոր',example:'It is important to practise English every day.',example2:'She made an important decision about her career.',synonyms:['significant','crucial','essential','vital','key']},
+  understand:{word:'understand',pron:'/ˌʌndəˈstænd/',pos:'verb',translation:'հ',example:'I finally understand how Past Simple works!',example2:'Do you understand what the teacher explained?',synonyms:['comprehend','grasp','follow','get','realise']},
+  journey:{word:'journey',pron:'/ˈdʒɜːni/',pos:'noun',translation:'ճ',example:'Learning a language is a long but rewarding journey.',example2:'We had a long journey from Yerevan to London.',synonyms:['trip','voyage','travel','expedition','adventure']},
+  vocabulary:{word:'vocabulary',pron:'/vəˈkæbjʊləri/',pos:'noun',translation:'բ',example:'Expanding your vocabulary is key to fluency.',synonyms:['lexicon','words','terminology','diction']},
+  fluent:{word:'fluent',pron:'/ˈfluːənt/',pos:'adjective',translation:'ա',example:'She became fluent in English after two years of study.',synonyms:['proficient','articulate','skilled','competent']},
+  homework:{word:'homework',pron:'/ˈhəʊmwɜːk/',pos:'noun',translation:'տ',example:'Please do your homework before the next lesson.',synonyms:['assignment','exercise','task','coursework']},
+  grammar:{word:'grammar',pron:'/ˈɡræmə/',pos:'noun',translation:'ք',example:'Understanding grammar helps you speak correctly.',synonyms:['syntax','structure','rules','linguistics']},
+};
+
+// full translations
+DICT_DATA.understand.translation='հասկ';
+DICT_DATA.journey.translation='ճամ';
+DICT_DATA.vocabulary.translation='բառ';
+DICT_DATA.fluent.translation='ազատ';
+DICT_DATA.homework.translation='տ/աշ';
+DICT_DATA.grammar.translation='քե';
+
+const DICT_FULL = {
+  beautiful:'գեղեցիկ',important:'կ',understand:'հ',journey:'ճ',vocabulary:'բ',fluent:'ա',homework:'տ',grammar:'ք'
+};
+const DICT_TRANSLATIONS = {
+  beautiful:'գեղեցիկ',important:'կարևոր',understand:'հասկ',journey:'ճամ',vocabulary:'բառ',fluent:'ազ',homework:'տ/ա',grammar:'քե'
+};
+
+const VIDEOS = [
+  {title:'Past Simple — Complete Guide',level:'B1',duration:'18 min',topic:'Grammar',desc:'A full breakdown of Past Simple tense: regular & irregular forms, negatives, questions, and time expressions. Perfect for Unit 5 preparation.'},
+  {title:'Common Irregular Verbs (Top 50)',level:'B1',duration:'12 min',topic:'Vocabulary',desc:'The 50 most important irregular verbs every B1 student must know. Practice with audio examples and visual memory aids.'},
+  {title:'Past Continuous vs Past Simple',level:'B1',duration:'14 min',topic:'Grammar',desc:'When to use Past Continuous vs Past Simple. Includes 10 practice sentences and a clear explanation of interrupted actions.'},
+  {title:'Pronunciation: -ED Endings',level:'A2/B1',duration:'8 min',topic:'Pronunciation',desc:'How to pronounce the -ed suffix in three different ways: /t/, /d/, and /ɪd/. With minimal pairs and listening drills.'},
+  {title:'Reading Skills: Skimming & Scanning',level:'B1',duration:'16 min',topic:'Reading',desc:'Two essential reading strategies for B1 and beyond. Learn to read efficiently and answer comprehension questions faster.'},
+  {title:'A2 Review — Present Tenses',level:'A2',duration:'22 min',topic:'Grammar',desc:'A comprehensive review of all A2 present tenses before moving to B1 past tenses. Great for catching up or consolidating.'},
+];
+
+const SCHEDULE_DATA = [
+  {day:'Tue',date:1,month:'Jul',title:'B1 Unit 5 — Past Simple I',sub:'Group A · Grammar & Vocabulary',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Thu',date:3,month:'Jul',title:'B1 Unit 5 — Past Simple II',sub:'Group A · Speaking & Writing',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Tue',date:8,month:'Jul',title:'B1 Unit 6 — Irregular Verbs',sub:'Group A · Grammar',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Thu',date:10,month:'Jul',title:'B1 Unit 6 — Practice',sub:'Group A · Exercises & Games',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Fri',date:11,month:'Jul',title:'Unit 5 Homework Due',sub:'Submit online before 23:59',time:'Deadline',type:'hw',today:false},
+  {day:'Tue',date:15,month:'Jul',title:'B1 Unit 7 — Past Continuous',sub:'Group A · Grammar',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Thu',date:17,month:'Jul',title:'B1 Unit 7 — Listening',sub:'Group A · Audio & Comprehension',time:'17:00–18:20',type:'lesson',today:false},
+  {day:'Tue',date:22,month:'Jul',title:'B1 Mid-term Test',sub:'All B1 units covered so far',time:'17:00–18:20',type:'test',today:false},
+];
+
+const MATCH_PAIRS = [
+  {en:'journey',hy:'ճ'},
+  {en:'beautiful',hy:'գ'},
+  {en:'important',hy:'կ'},
+  {en:'understand',hy:'հ'},
+  {en:'fluent',hy:'ա'},
+  {en:'vocabulary',hy:'բ'},
+  {en:'homework',hy:'տ'},
+  {en:'grammar',hy:'ք'},
+];
+
+const FILL_QS = [
+  {q:'She ___ (go) to London last year.',answer:'went',note:'Past Simple irregular: go → went'},
+  {q:'We ___ (not / watch) TV yesterday.',answer:"didn't watch",note:'"Did not" + base form for negatives'},
+  {q:'___ he ___ (call) you last night?',answer:'Did ... call',note:'Question: Did + subject + base form'},
+  {q:'I ___ (study) English for two years.',answer:'have studied / studied',note:'Both possible depending on context'},
+];
+
+const TRANSLATE_QS = [
+  {en:'I went to school yesterday.',hy:'Ես երեկ դ. գ.',note:'Past Simple "went" = went'},
+  {en:'Did she call you?',hy:'Կ. ձ. ե. ?' ,note:'Did + base for questions'},
+  {en:'They were playing football.',hy:'Ն. ֆ. ե.',note:'Past Continuous = were + -ing'},
+  {en:'He didn\'t finish his homework.',hy:'Ն. ի. Ն. ա.',note:'didn\'t + base form'},
+];
+
+// ─── APP STATE ──────────────────────────────────────
+let currentPage = 'login';
+let hwCurrentQ = 0;
+let hwScore = 0;
+let hwSelected = null;
+let hwAnswered = false;
+let matchFlipped = [];
+let matchMatched = 0;
+let matchMoves = 0;
+let matchCards = [];
+let matchLocked = false;
+let currentGameTab = 'match';
+let fillAnswers = {};
+let translateIdx = 0;
+let translateScore = 0;
+let translateAnswered = false;
+
+// ─── NAVIGATION ─────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const mapping = {
+    dashboard:'p-dashboard',
+    lessons:'p-lessons',
+    homework:'p-homework',
+    progress:'p-progress',
+    games:'p-games',
+    videos:'p-videos',
+    dictionary:'p-dictionary',
+    schedule:'p-schedule',
+    profile:'p-profile',
+  };
+
+  const titles = {
+    dashboard:'Dashboard',
+    lessons:'Lessons · Դասեր',
+    homework:'Homework · Տ/Ա',
+    progress:'Progress · Ռ',
+    games:'Games · Խ',
+    videos:'Video Center',
+    dictionary:'Dictionary · Բ',
+    schedule:'Schedule · Ժ/Ց',
+    profile:'Profile · Պ',
+  };
+
+  const el = document.getElementById(mapping[page]);
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${page}'`)) n.classList.add('active');
+  });
+
+  // Init page data
+  if(page==='lessons') renderLessons('all');
+  if(page==='progress') renderAttendance();
+  if(page==='games') initMatchGame();
+  if(page==='videos') renderVideos();
+  if(page==='dictionary') renderDictSuggestions();
+  if(page==='schedule') renderSchedule();
+  if(page==='homework') initHw();
+
+  closeMobileSidebar();
+}
+
+// ─── AUTH ────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  if(!u){showToast('Please enter your username');return;}
+  document.getElementById('page-login').style.display='none';
+  document.getElementById('app-shell').style.display='flex';
+  navigate('dashboard');
+  showToast('Welcome back, Anna! 👋','amber');
+}
+
+function doLogout() {
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('page-login').style.display='flex';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-login').classList.add('active');
+}
+
+// ─── LESSONS ────────────────────────────────────────
+function renderLessons(filter) {
+  const grid = document.getElementById('lessons-grid');
+  let data = LESSONS;
+  if(filter==='active') data = LESSONS.filter(l=>l.status==='active'||l.status==='current');
+  if(filter==='done') data = LESSONS.filter(l=>l.status==='done');
+  if(filter==='locked') data = LESSONS.filter(l=>l.status==='locked');
+
+  grid.innerHTML = data.map(l => `
+    <div class="lesson-card ${l.status==='locked'?'locked':''} ${l.status==='done'?'completed':''} ${l.status==='current'?'current':''}"
+      onclick="${l.status!=='locked'?`openLesson(${l.id})`:'showToast(\"Complete previous lessons first\")'}"
+    >
+      <div class="flex justify-between items-center mb-2">
+        <div class="lesson-icon" style="background:${l.status==='done'?'#DCFCE7':l.status==='current'?'#FEF3C7':'var(--slate)'}">
+          ${l.status==='locked'?'🔒':l.icon}
+        </div>
+        ${l.status==='done'?`<span class="badge badge-success">${l.score}%</span>`:''}
+        ${l.status==='current'?`<span class="badge badge-amber">In Progress</span>`:''}
+        ${l.status==='locked'?`<span class="badge badge-slate">Locked</span>`:''}
+        ${l.status==='active'?`<span class="badge badge-blue">Up Next</span>`:''}
+      </div>
+      <div class="text-xs muted mb-1">${l.unit} · ${l.type}</div>
+      <div class="lesson-title">${l.title}</div>
+      <div class="text-xs" style="color:var(--text-light);font-family:'Noto Sans Armenian',sans-serif;margin:3px 0 8px">${l.titleHy}</div>
+      <div class="lesson-meta">
+        <span>⏱ ${l.duration}</span>
+        ${l.status==='done'?`<span style="color:var(--success)">✓ Completed</span>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterLessons(btn, filter) {
+  document.querySelectorAll('#lesson-tabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderLessons(filter);
+}
+
+function openLesson(id) {
+  const l = LESSONS.find(x=>x.id===id);
+  const d = LESSON_DETAIL[id];
+  const modal = document.getElementById('lesson-modal');
+  document.getElementById('modal-lesson-title').textContent = `${l.unit} — ${l.title}`;
+
+  let html = `
+    <div class="flex gap-1 mb-2">
+      <span class="badge badge-amber">${l.type}</span>
+      <span class="badge badge-slate">${l.duration}</span>
+      ${l.score?`<span class="badge badge-success">${l.score}%</span>`:''}
+    </div>
+    <div style="background:var(--slate);border-radius:var(--radius);padding:1rem;margin-bottom:1rem">
+      <div class="eyebrow mb-1">Objectives · Նպ</div>
+      <div class="text-sm" style="line-height:1.7">${d?d.objectives:l.title+' — full lesson content.'}</div>
+    </div>
+  `;
+
+  if(d) {
+    html += `<div class="eyebrow mb-1 mt-2">Topics covered · Թ</div>
+    <div style="display:flex;flex-direction:column;gap:.5rem">
+    ${d.topics.map((t,i)=>`
+      <div class="flex gap-2 items-center" style="padding:.5rem .75rem;background:var(--white);border:1px solid var(--border);border-radius:8px">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>
+        <span class="text-sm">${t}</span>
+      </div>
+    `).join('')}
+    </div>`;
+  }
+
+  html += `<div class="flex gap-2 mt-3">
+    <button class="btn btn-primary" onclick="showToast('Lesson started! Դ. սկ. ✓','amber');closeModal('lesson-modal')">Start Lesson ▶</button>
+    <button class="btn btn-ghost" onclick="closeModal('lesson-modal')">Close</button>
+  </div>`;
+
+  document.getElementById('modal-lesson-content').innerHTML = html;
+  modal.classList.add('open');
+}
+
+// ─── HOMEWORK ───────────────────────────────────────
+function initHw() {
+  hwCurrentQ = 0; hwScore = 0; hwSelected = null; hwAnswered = false;
+  document.getElementById('hw-quiz-container').style.display='block';
+  document.getElementById('hw-complete-card').style.display='none';
+  renderHwQ();
+}
+
+function renderHwQ() {
+  const q = HW_QUESTIONS[hwCurrentQ];
+  document.getElementById('hw-q-num').textContent = hwCurrentQ+1;
+  document.getElementById('hw-q-bar').style.width = ((hwCurrentQ+1)/HW_QUESTIONS.length*100)+'%';
+  document.getElementById('hw-question-text').textContent = q.q;
+  document.getElementById('hw-question-hy').textContent = q.qHy;
+  hwSelected = null; hwAnswered = false;
+  const letters = ['A','B','C','D'];
+  document.getElementById('hw-options-container').innerHTML = q.opts.map((o,i)=>`
+    <button class="hw-option" onclick="selectHwOpt(this,${i})">
+      <span class="opt-key">${letters[i]}</span>${o}
+    </button>
+  `).join('');
+  document.getElementById('hw-feedback').className='feedback-box';
+  document.getElementById('hw-feedback').innerHTML='';
+  document.getElementById('hw-check-btn').style.display='inline-flex';
+  document.getElementById('hw-next-btn').style.display='none';
+  document.getElementById('hw-score-display').textContent = hwScore+'/'+HW_QUESTIONS.length;
+}
+
+function selectHwOpt(btn, idx) {
+  if(hwAnswered) return;
+  document.querySelectorAll('.hw-option').forEach(o=>{o.classList.remove('correct','wrong');o.querySelector('.opt-key').style.background='';});
+  btn.classList.add('correct');
+  hwSelected = idx;
+}
+
+function checkHwAnswer() {
+  if(hwSelected===null){showToast('Please select an answer · Ընտրե&#x584; պ');return;}
+  const q = HW_QUESTIONS[hwCurrentQ];
+  hwAnswered = true;
+  const opts = document.querySelectorAll('.hw-option');
+  opts.forEach((o,i)=>{
+    if(i===q.correct) o.classList.add('correct');
+    else if(i===hwSelected && i!==q.correct) o.classList.add('wrong');
+  });
+  const isCorrect = hwSelected===q.correct;
+  if(isCorrect) hwScore++;
+  document.getElementById('hw-score-display').textContent = hwScore+'/'+HW_QUESTIONS.length;
+  const fb = document.getElementById('hw-feedback');
+  fb.className = 'feedback-box visible '+(isCorrect?'feedback-success':'feedback-error');
+  fb.innerHTML = `<strong>${isCorrect?'✓ Correct! · Ճ':'✗ Incorrect · Ս'}</strong><br><strong>Explanation:</strong> ${q.exp}<br><span style="font-family:\'Noto Sans Armenian\',sans-serif;font-size:11px;opacity:.75">${q.expHy}</span>`;
+  document.getElementById('hw-check-btn').style.display='none';
+  document.getElementById('hw-next-btn').style.display='inline-flex';
+}
+
+function nextHwQ() {
+  hwCurrentQ++;
+  if(hwCurrentQ >= HW_QUESTIONS.length) {
+    document.getElementById('hw-quiz-container').style.display='none';
+    document.getElementById('hw-complete-card').style.display='block';
+    document.getElementById('hw-final-score').textContent = hwScore+'/'+HW_QUESTIONS.length;
+    return;
+  }
+  renderHwQ();
+}
+
+function resetHw(){initHw();}
+
+// ─── PROGRESS ───────────────────────────────────────
+function renderAttendance() {
+  const c = document.getElementById('attendance-dots');
+  const att = [1,1,1,1,1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0];
+  c.innerHTML = att.map((a,i) => {
+    const bg = i<14?(a?'var(--navy)':'#FECACA'):'var(--border)';
+    return `<div style="width:18px;height:18px;border-radius:4px;background:${bg}" title="${a?'Present':'Absent'}"></div>`;
+  }).join('');
+}
+
+// ─── GAMES ──────────────────────────────────────────
+function switchGame(btn, name) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('game-match').style.display='none';
+  document.getElementById('game-fill').style.display='none';
+  document.getElementById('game-translate').style.display='none';
+  currentGameTab = name;
+  if(name==='match'){document.getElementById('game-match').style.display='block';initMatchGame();}
+  if(name==='fill'){document.getElementById('game-fill').style.display='block';initFillGame();}
+  if(name==='translate'){document.getElementById('game-translate').style.display='block';initTranslateGame();}
+}
+
+function initMatchGame() {
+  matchFlipped=[]; matchMatched=0; matchMoves=0; matchLocked=false;
+  document.getElementById('match-moves').textContent='Moves: 0';
+  document.getElementById('match-result').style.display='none';
+  const pairs = MATCH_PAIRS.slice(0,4);
+  const cards = [...pairs.map((p,i)=>({id:i,text:p.en,type:'en',pairId:i})), ...pairs.map((p,i)=>({id:i+4,text:p.hy,type:'hy',pairId:i}))];
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  matchCards=cards;
+  document.getElementById('match-grid').innerHTML = cards.map((c,idx)=>`
+    <div class="game-card" id="gc-${idx}" onclick="flipCard(${idx})" data-pair="${c.pairId}" data-type="${c.type}">
+      <div class="card-back" style="font-size:${c.type==='en'?13:12}px">${c.text}</div>
+    </div>
+  `).join('');
+}
+
+function flipCard(idx) {
+  if(matchLocked) return;
+  const el = document.getElementById('gc-'+idx);
+  if(el.classList.contains('flipped')||el.classList.contains('matched')) return;
+  el.classList.add('flipped');
+  matchFlipped.push(idx);
+  if(matchFlipped.length===2) {
+    matchMoves++;
+    document.getElementById('match-moves').textContent='Moves: '+matchMoves;
+    matchLocked=true;
+    const a = document.getElementById('gc-'+matchFlipped[0]);
+    const b = document.getElementById('gc-'+matchFlipped[1]);
+    if(a.dataset.pair===b.dataset.pair && a.dataset.type!==b.dataset.type) {
+      a.classList.remove('flipped');b.classList.remove('flipped');
+      a.classList.add('matched');b.classList.add('matched');
+      matchMatched++;
+      matchFlipped=[];matchLocked=false;
+      if(matchMatched===4){setTimeout(()=>{document.getElementById('match-result').style.display='block';showToast('Հ! All matched! 🎉','amber');},300);}
+    } else {
+      setTimeout(()=>{a.classList.remove('flipped');b.classList.remove('flipped');matchFlipped=[];matchLocked=false;},900);
+    }
+  }
+}
+
+function initFillGame() {
+  fillAnswers={};
+  document.getElementById('fill-questions').innerHTML = FILL_QS.map((q,i)=>`
+    <div style="margin-bottom:1.25rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--off-white)">
+      <div class="text-sm font-600 mb-2">${i+1}. ${q.q}</div>
+      <input class="input" id="fill-${i}" placeholder="Your answer..." style="margin-bottom:.5rem" onkeydown="if(event.key==='Enter')checkFill(${i})">
+      <div id="fill-fb-${i}" style="display:none;font-size:12px;line-height:1.6;margin-top:.5rem"></div>
+      <button class="btn btn-ghost btn-sm" onclick="checkFill(${i})">Check</button>
+    </div>
+  `).join('');
+}
+
+function checkFill(i) {
+  const val = document.getElementById('fill-'+i).value.trim().toLowerCase();
+  const q = FILL_QS[i];
+  const correct = q.answer.toLowerCase();
+  const fb = document.getElementById('fill-fb-'+i);
+  const isOk = val===correct||q.answer.split('/').map(a=>a.trim().toLowerCase()).includes(val);
+  fb.style.display='block';
+  fb.style.color = isOk?'var(--success)':'var(--error)';
+  fb.innerHTML = isOk?`✓ Correct! Answer: <strong>${q.answer}</strong>`:`✗ Correct answer: <strong>${q.answer}</strong> — ${q.note}`;
+}
+
+function initTranslateGame() {
+  translateIdx=0; translateScore=0; translateAnswered=false;
+  renderTranslateQ();
+}
+
+function renderTranslateQ() {
+  const q = TRANSLATE_QS[translateIdx];
+  document.getElementById('translate-q').innerHTML = `
+    <div style="margin-bottom:1.25rem">
+      <div class="eyebrow mb-1">Question ${translateIdx+1} of ${TRANSLATE_QS.length}</div>
+      <div style="font-size:17px;font-weight:600;color:var(--navy);margin-bottom:.5rem">"${q.en}"</div>
+      <div class="text-sm muted mb-2">Choose the correct Armenian translation</div>
+      ${TRANSLATE_QS.map((x,j)=>`
+        <button class="hw-option" id="tr-opt-${j}" onclick="checkTranslate(${j},${j===translateIdx})">${x.hy}</button>
+      `).join('')}
+      <div class="feedback-box" id="tr-fb"></div>
+      <div id="tr-next" style="display:none;margin-top:1rem">
+        <button class="btn btn-primary" onclick="nextTranslate()">Next →</button>
+      </div>
+    </div>
+    <div class="text-xs muted">Score: ${translateScore}/${TRANSLATE_QS.length}</div>
+  `;
+}
+
+function checkTranslate(idx, correct) {
+  if(translateAnswered) return;
+  translateAnswered=true;
+  const btns = document.querySelectorAll('[id^="tr-opt-"]');
+  btns.forEach((b,i)=>{
+    if(i===translateIdx) b.classList.add('correct');
+    else if(i===idx && !correct) b.classList.add('wrong');
+  });
+  if(correct) translateScore++;
+  const fb = document.getElementById('tr-fb');
+  fb.className='feedback-box visible '+(correct?'feedback-success':'feedback-error');
+  fb.innerHTML = `<strong>${correct?'✓ Correct!':'✗ Not quite'}</strong> — ${TRANSLATE_QS[translateIdx].note}`;
+  document.getElementById('tr-next').style.display='block';
+}
+
+function nextTranslate() {
+  translateIdx++;translateAnswered=false;
+  if(translateIdx>=TRANSLATE_QS.length){
+    document.getElementById('translate-q').innerHTML=`<div style="text-align:center;padding:2rem"><div style="font-size:36px">🏆</div><div class="display" style="font-size:20px;margin:.75rem 0">Done!</div><div class="muted text-sm">Score: ${translateScore}/${TRANSLATE_QS.length}</div><button class="btn btn-primary mt-3" onclick="initTranslateGame()">Play again</button></div>`;
+    return;
+  }
+  renderTranslateQ();
+}
+
+// ─── VIDEOS ─────────────────────────────────────────
+function renderVideos() {
+  const colors = ['#1A2D5A','#0F4C81','#1B4F72','#154360','#0B3D6B','#1A5276'];
+  document.getElementById('video-grid').innerHTML = VIDEOS.map((v,i)=>`
+    <div class="video-card" onclick="openVideo(${i})">
+      <div class="video-thumb" style="background:${colors[i%colors.length]}">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div class="play-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#0F1C3F"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+          <div style="position:absolute;top:8px;right:8px"><span class="badge badge-amber" style="font-size:10px">${v.level}</span></div>
+          <div style="position:absolute;bottom:8px;left:8px;font-size:10px;color:rgba(255,255,255,.6)">⏱ ${v.duration}</div>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta"><span>${v.topic}</span><span>·</span><span>${v.duration}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openVideo(i) {
+  const v = VIDEOS[i];
+  document.getElementById('video-modal-title').textContent = v.title;
+  document.getElementById('video-modal-desc').innerHTML = `<p>${v.desc}</p><div class="flex gap-1 mt-2"><span class="badge badge-amber">${v.level}</span><span class="badge badge-slate">${v.topic}</span><span class="badge badge-slate">${v.duration}</span></div>`;
+  document.getElementById('video-modal').classList.add('open');
+}
+
+// ─── DICTIONARY ─────────────────────────────────────
+const QUICK_WORDS = ['beautiful','important','understand','journey','vocabulary','fluent','homework','grammar'];
+const ARMENIAN_TRANSLATIONS = {
+  beautiful:'գեղեցիկ',important:'կ',understand:'հ',journey:'ճ',vocabulary:'բ',fluent:'ա',homework:'տ/ա',grammar:'ք'
+};
+const FULL_ARM = {
+  beautiful:'գեղեցիկ',important:'կ',understand:'հ',journey:'ճ',vocabulary:'բ',fluent:'ա',homework:'տ/ա',grammar:'ք'
+};
+
+function renderDictSuggestions() {
+  const area = document.getElementById('dict-suggestions');
+  area.innerHTML = '<span class="eyebrow" style="width:100%;margin-bottom:.5rem">Quick search</span>' +
+    QUICK_WORDS.map(w=>`<button class="badge badge-slate" style="cursor:pointer;border:none;font-size:12px;padding:5px 14px;font-family:\'Inter\',sans-serif" onclick="document.getElementById(\'dict-input\').value=\'${w}\';searchDict()">${w}</button>`).join('');
+}
+
+function handleDictInput(v){}
+
+function searchDict() {
+  const q = document.getElementById('dict-input').value.trim().toLowerCase();
+  document.getElementById('dict-result').style.display='none';
+  document.getElementById('dict-not-found').style.display='none';
+  const entry = DICT_DATA[q];
+  if(!entry){document.getElementById('dict-not-found').style.display='block';return;}
+  document.getElementById('dr-word').textContent=entry.word;
+  document.getElementById('dr-pron').textContent=entry.pron;
+  document.getElementById('dr-pos').textContent=entry.pos;
+  document.getElementById('dr-translation').textContent=FULL_ARM[q]||entry.translation||'—';
+  document.getElementById('dr-example').textContent=entry.example||'';
+  const ex2=document.getElementById('dr-example2');
+  if(entry.example2){ex2.textContent=entry.example2;ex2.style.display='block';}else ex2.style.display='none';
+  const synBox=document.getElementById('dr-synonyms');
+  synBox.innerHTML=(entry.synonyms||[]).map(s=>`<span class="badge badge-slate">${s}</span>`).join('');
+  document.getElementById('dict-result').style.display='block';
+}
+
+// ─── SCHEDULE ───────────────────────────────────────
+function renderSchedule() {
+  const list = document.getElementById('schedule-list');
+  const colors = {lesson:'lesson-day',test:'', hw:''};
+  const icons = {lesson:'📚',test:'📋',hw:'📝'};
+  list.innerHTML = SCHEDULE_DATA.map(d=>`
+    <div class="schedule-day ${d.type==='lesson'?'lesson-day':''}" style="${d.type==='test'?'border-left:4px solid #7C3AED':d.type==='hw'?'border-left:4px solid var(--amber)':''}">
+      <div class="sched-date">
+        <div class="sched-day-name">${d.day}</div>
+        <div class="sched-day-num">${d.date}</div>
+        <div style="font-size:9px;color:var(--text-light)">${d.month}</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--border)"></div>
+      <div class="sched-info">
+        <div class="sched-title">${icons[d.type]} ${d.title}</div>
+        <div class="sched-sub">${d.sub}</div>
+      </div>
+      <div class="sched-time">${d.time}</div>
+    </div>
+  `).join('');
+}
+
+// ─── MODALS & UTILS ─────────────────────────────────
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show '+(type==='amber'?'toast-amber':'');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeMobileSidebar(){
+  if(window.innerWidth<768) document.getElementById('sidebar').classList.remove('open');
+}
+
+// Responsive menu button
+function checkMobile(){
+  const btn = document.getElementById('menu-btn');
+  if(window.innerWidth<768){btn.style.display='flex';}else{btn.style.display='none';}
+}
+window.addEventListener('resize',checkMobile);
+checkMobile();
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// Keyboard login
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter' && document.getElementById('page-login').style.display!=='none') doLogin();
+});
+</script>
+</body>
+</html>
